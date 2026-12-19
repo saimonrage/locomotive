@@ -2,209 +2,195 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Расчёт приёмки/сдачи локомотива</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#14121a">
+<title>Расчёт локомотива</title>
 <style>
-  * { box-sizing: border-box; }
-  body {
-    font-family: 'Segoe UI', Arial, sans-serif;
-    background: #141a22;
-    color: #e8edf3;
-    margin: 0;
-    padding: 24px 16px;
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --font-main: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+                 "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --bg: #14121a;
+    --card: #262232;
+    --line: #332e40;
+    --text: #f2eff8;
+    --muted: #8d879c;
+    --blue: #3d8bff;
+    --green: #3ddc84;
+    --orange: #ff9f43;
+    --red: #ff5c5c;
+    --purple: #b78cff;
+    --radius: 20px;
+  }
+  html, body {
+    margin: 0; padding: 0;
+    background: #14121a;
+    color: var(--text);
+    font-family: var(--font-main);
+    font-size: 15px;
+    line-height: 1.35;
+    -webkit-font-smoothing: antialiased;
     min-height: 100vh;
   }
-  .container { max-width: 760px; margin: 0 auto; }
-  h1 { text-align: center; font-size: 22px; color: #4da3ff; margin-bottom: 6px; font-weight: 700; }
-  .subtitle { text-align: center; color: #7d8a9c; font-size: 13px; margin-bottom: 22px; }
+  .app { max-width: 520px; margin: 0 auto; padding: 18px 14px 110px; }
 
-  .switcher {
-    display: flex;
-    background: #1e2632;
-    border-radius: 14px;
-    padding: 6px;
-    margin-bottom: 20px;
-    border: 1px solid #2b3545;
-    box-shadow: 0 6px 24px rgba(0,0,0,0.35);
+  .stats {
+    background: #262232;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 16px;
   }
-  .switcher button {
-    flex: 1;
-    padding: 13px 8px;
-    border: none;
-    border-radius: 10px;
-    background: transparent;
-    color: #8a97a8;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s;
-    font-family: inherit;
+  .stats-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+  .stats-head h2 { margin: 0 0 3px; font-size: 18px; font-weight: 700; letter-spacing: -0.2px; }
+  .stats-head p { margin: 0; font-size: 12px; font-weight: 500; color: var(--muted); }
+  .clock {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--blue); display: flex; align-items: center; justify-content: center;
+    font-size: 15px; color: #fff;
   }
-  .switcher button:hover { color: #e8edf3; }
-  .switcher button.active {
-    background: #4da3ff;
-    color: #fff;
-    box-shadow: 0 2px 10px rgba(77,163,255,0.35);
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat-tile {
+    border-radius: 16px; padding: 14px; min-height: 92px;
+    display: flex; flex-direction: column; justify-content: space-between;
   }
+  .stat-tile .s-label { font-size: 12px; font-weight: 600; opacity: 0.9; }
+  .stat-tile .s-val {
+    font-size: 24px; font-weight: 800; letter-spacing: -0.4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .tile-blue { background: rgba(61,139,255,0.16); color: #8fc0ff; }
+  .tile-blue .s-val { color: var(--blue); }
+  .tile-green { background: rgba(61,220,132,0.14); color: #8fe6b6; }
+  .tile-green .s-val { color: var(--green); }
+  .tile-orange { background: rgba(255,159,67,0.16); color: #ffc48a; }
+  .tile-orange .s-val { color: var(--orange); }
+
+  .pills { display: flex; gap: 10px; margin-bottom: 18px; }
+  .pill {
+    flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 12px 8px; border-radius: 999px;
+    background: #221f2b; border: 1px solid var(--line);
+    color: var(--muted); font-size: 13px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s; font-family: var(--font-main);
+  }
+  .pill.active {
+    background: #211d2c; color: #fff; border-color: var(--blue);
+    box-shadow: 0 0 0 1px rgba(61,139,255,0.35);
+  }
+
+  .section-title { font-size: 15px; font-weight: 700; margin: 22px 4px 10px; }
 
   .card {
-    background: #1e2632;
-    border-radius: 16px;
-    padding: 24px;
-    margin-bottom: 18px;
-    box-shadow: 0 6px 24px rgba(0,0,0,0.35);
-    border: 1px solid #2b3545;
-  }
-  .card h2 {
-    font-size: 15px;
-    color: #4da3ff;
-    margin: 0 0 18px 0;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    font-weight: 700;
+    background: #262232;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
   }
   label {
-    display: block;
-    font-size: 12px;
-    color: #8a97a8;
-    margin-bottom: 6px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.6px;
+    display: block; font-size: 11px; text-transform: uppercase;
+    letter-spacing: 0.8px; color: var(--muted); margin-bottom: 7px; font-weight: 700;
   }
   input[type="datetime-local"], input[type="number"], select {
-    width: 100%;
-    padding: 13px 14px;
-    border-radius: 10px;
-    border: 1px solid #2f3b4d;
-    background: #141a22;
-    color: #e8edf3;
-    font-size: 15px;
-    margin-bottom: 18px;
-    transition: border 0.2s;
+    width: 100%; padding: 13px 14px; border-radius: 14px;
+    border: 1px solid var(--line); background: #17141f; color: var(--text);
+    font-size: 15px; font-weight: 500; margin-bottom: 14px;
+    font-family: var(--font-main);
+    font-variant-numeric: tabular-nums;
   }
-  input:focus, select:focus { outline: none; border-color: #4da3ff; box-shadow: 0 0 0 3px rgba(77,163,255,0.15); }
-  .row { display: flex; gap: 16px; flex-wrap: wrap; }
-  .row > div { flex: 1; min-width: 180px; }
+  input:focus, select:focus { outline: none; border-color: var(--blue); }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .row > div { flex: 1; min-width: 150px; }
+
   .route-title {
-    text-align: center;
-    color: #4da3ff;
-    font-size: 15px;
-    font-weight: 700;
-    letter-spacing: 1.2px;
-    margin-bottom: 16px;
-    text-transform: uppercase;
+    text-align: center; font-size: 14px; font-weight: 800;
+    letter-spacing: 1.2px; text-transform: uppercase; color: var(--blue);
+    margin-bottom: 12px;
   }
   .timeline-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 14px 0;
-    border-bottom: 1px solid #2b3545;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 0; border-bottom: 1px solid var(--line);
   }
   .timeline-item:last-child { border-bottom: none; }
-  .timeline-info { flex: 1; padding-right: 12px; }
-  .timeline-name { font-size: 15px; font-weight: 600; color: #e8edf3; }
-  .timeline-formula { font-size: 12px; color: #7d8a9c; margin-top: 4px; }
-  .timeline-times { text-align: right; min-width: 200px; }
+  .timeline-info { flex: 1; padding-right: 10px; }
+  .timeline-name { font-size: 15px; font-weight: 700; }
+  .timeline-formula { font-size: 11px; font-weight: 500; color: var(--muted); margin-top: 3px; }
+  .timeline-times { text-align: right; min-width: 150px; }
   .time-row {
-    display: flex;
-    justify-content: flex-end;
-    align-items: baseline;
-    gap: 6px;
-    font-variant-numeric: tabular-nums;
+    display: flex; justify-content: flex-end; align-items: baseline;
+    gap: 6px; font-variant-numeric: tabular-nums;
   }
   .time-tag {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    color: #7d8a9c;
-    width: 52px;
-    text-align: left;
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    color: var(--muted); width: 48px; text-align: left;
   }
-  .time-val { font-size: 18px; font-weight: 700; }
-  .time-val.start { color: #3ddc84; }
-  .time-val.end   { color: #ffb84d; }
-  .time-val.finish{ color: #ff5c5c; }
-  .time-val.kp    { color: #b78cff; }
-  .time-date { font-size: 11px; color: #7d8a9c; }
-  .error { color: #ff5c5c; font-size: 13px; margin-top: 8px; }
-  .hidden { display: none; }
-  .stub {
-    text-align: center;
-    color: #ffb84d;
-    padding: 20px;
-    font-size: 14px;
-    background: #232b38;
-    border-radius: 10px;
-    border-left: 4px solid #ffb84d;
-  }
-  .note { font-size: 12px; color: #7d8a9c; text-align: center; margin-top: 8px; }
+  .time-val { font-size: 18px; font-weight: 800; letter-spacing: -0.3px; font-variant-numeric: tabular-nums; }
+  .time-val.start { color: var(--green); }
+  .time-val.end { color: var(--orange); }
+  .time-val.finish { color: var(--red); }
+  .time-val.kp { color: var(--purple); }
+  .time-date { font-size: 10px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
 
   .deadline {
-    background: #232b38;
-    border-radius: 10px;
-    padding: 14px 16px;
-    margin-top: 12px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-left: 4px solid #4da3ff;
+    margin-top: 12px; background: #1a1723;
+    border: 1px solid var(--line); border-left: 4px solid var(--blue);
+    border-radius: 14px; padding: 13px 15px;
+    display: flex; justify-content: space-between; align-items: center;
   }
   .deadline-label {
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.6px;
-    color: #8a97a8;
-    font-weight: 600;
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.6px; color: var(--muted);
   }
-  .deadline-value {
-    font-size: 16px;
-    font-weight: 700;
-    color: #4da3ff;
-    font-variant-numeric: tabular-nums;
-  }
+  .deadline-value { font-size: 16px; font-weight: 800; color: var(--blue); font-variant-numeric: tabular-nums; }
 
-  .wagon-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-    margin-top: 8px;
-  }
-  .wagon-cell {
-    background: #141a22;
-    border-radius: 10px;
-    padding: 14px 16px;
-    border: 1px solid #2b3545;
-  }
+  .wagon-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 6px; }
+  .wagon-cell { background: #17141f; border: 1px solid var(--line); border-radius: 16px; padding: 13px 14px; }
   .wagon-cell .w-label {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    color: #8a97a8;
-    margin-bottom: 6px;
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.6px; color: var(--muted); margin-bottom: 6px;
   }
-  .wagon-cell .w-val {
-    font-size: 22px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
+  .wagon-cell .w-val { font-size: 22px; font-weight: 800; letter-spacing: -0.4px; font-variant-numeric: tabular-nums; }
+  .wagon-cell.tn .w-val { color: var(--orange); }
+  .wagon-cell.fn .w-val { color: var(--green); }
+  .wagon-cell.len .w-val { color: var(--purple); }
+  .wagon-cell.meters .w-val { color: var(--blue); }
+
+  .hidden { display: none; }
+  .error { color: var(--red); font-size: 12px; font-weight: 600; margin-top: 6px; }
+
+  .schedule-frame {
+    width: 100%;
+    height: 504px;
+    border: 0;
+    border-radius: 16px;
+    background: #17141f;
   }
-  .wagon-cell.tn .w-val { color: #ffb84d; }
-  .wagon-cell.fn .w-val { color: #3ddc84; }
-  .wagon-cell.len .w-val { color: #b78cff; }
-  .wagon-cell.meters .w-val { color: #4da3ff; }
 </style>
 </head>
 <body>
-<div class="container">
+<div class="app">
 
-  <h1>🚂 Расчёт приёмки / сдачи локомотива</h1>
-  <p class="subtitle">Выберите действие, дату, время и плечо — расчёт произойдёт автоматически</p>
+  <div class="stats">
+    <div class="stats-head">
+      <div>
+        <h2>Рабочий расчёт</h2>
+        <p>Приёмка · Сдача · На проход</p>
+      </div>
+      <div class="clock">⏱</div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-tile tile-blue"><div class="s-label">Режим</div><div class="s-val" id="statMode">Приёмка</div></div>
+      <div class="stat-tile tile-green"><div class="s-label">Плечо</div><div class="s-val" id="statRoute" style="font-size:16px;">—</div></div>
+      <div class="stat-tile tile-orange"><div class="s-label">Нужно уложиться</div><div class="s-val" id="statDeadline" style="font-size:16px;">—</div></div>
+      <div class="stat-tile tile-blue"><div class="s-label">КП</div><div class="s-val" id="statKp" style="font-size:18px;">—</div></div>
+    </div>
+  </div>
 
-  <div class="switcher">
-    <button id="tabPickup" class="active" onclick="switchMode('pickup')">Приёмка</button>
-    <button id="tabHandover" onclick="switchMode('handover')">Сдача</button>
-    <button id="tabPass" onclick="switchMode('pass')">На проход</button>
+  <div class="pills">
+    <button id="tabPickup" class="pill active" onclick="switchMode('pickup')">Приёмка</button>
+    <button id="tabHandover" class="pill" onclick="switchMode('handover')">Сдача</button>
+    <button id="tabPass" class="pill" onclick="switchMode('pass')">На проход</button>
   </div>
 
   <div class="card">
@@ -218,12 +204,10 @@
         <select id="route"></select>
       </div>
     </div>
-
     <div id="pickupExtraWrap">
       <label>Выход на КП (выезд из депо)</label>
       <input type="datetime-local" id="kpOutTime">
     </div>
-
     <div id="error" class="error hidden"></div>
   </div>
 
@@ -233,14 +217,22 @@
     <div class="deadline" id="deadline"></div>
   </div>
 
-  <p class="note">Норма «X+Y»: X — время сдачи, Y — время на депо и закрытие маршрута.</p>
-
-  <div class="card" style="margin-top: 24px;">
-    <h2>Вес / Оси</h2>
+  <div class="section-title">Вес / Оси</div>
+  <div class="card">
     <label>Количество вагонов (1–22)</label>
     <input type="number" id="wagonCount" min="1" max="22" value="10">
-    <div id="wagonTitle" class="route-title" style="margin-top: 4px;"></div>
+    <div id="wagonTitle" class="route-title" style="margin-top:2px;"></div>
     <div class="wagon-grid" id="wagonGrid"></div>
+  </div>
+
+  <div class="section-title">Расписание по станции</div>
+  <div class="card">
+    <label>Саратов-1 (ближайшие поезда)</label>
+    <iframe class="schedule-frame"
+      src="https://rasp.yandex.ru/informers/v2/station/2000003/?size=15&color=1&type=train"
+      frameborder="0"
+      allowtransparency="true">
+    </iframe>
   </div>
 
 </div>
@@ -249,65 +241,65 @@
 const ROUTES = {
   'saratov-volgograd': {
     title: 'Саратов – Волгоград',
-    pickup:   { offset: 19, duration: 39 },
+    pickup: { offset: 19, duration: 39 },
     handover: { duration: 13, depot: 11 },
-    pass:     { handover: 8, depot: 19 }
+    pass: { handover: 8, depot: 19 }
   },
   'volgograd-saratov': {
     title: 'Волгоград – Саратов',
-    pickup:   { offset: 22, duration: 37 },
+    pickup: { offset: 22, duration: 37 },
     handover: { duration: 21, depot: 7 },
-    pass:     { handover: 8, depot: 28 }
+    pass: { handover: 8, depot: 28 }
   },
   'saratov-syzran': {
     title: 'Саратов – Сызрань',
-    pickup:   { offset: 19, duration: 39 },
+    pickup: { offset: 19, duration: 39 },
     handover: { duration: 13, depot: 8 },
-    pass:     null
+    pass: null
   },
   'syzran-saratov': {
     title: 'Сызрань – Саратов',
-    pickup:   { offset: 12, duration: 30 },
+    pickup: { offset: 12, duration: 30 },
     handover: { duration: 21, depot: 7 },
-    pass:     { handover: 8, depot: 28 }
+    pass: { handover: 8, depot: 28 }
   },
   'saratov-rtishchevo': {
     title: 'Саратов – Ртищево',
-    pickup:   { offset: 19, duration: 39 },   // приёмка Саратов 19+39
-    handover: { duration: 13, depot: 22 },    // сдача Ртищево 13+22
-    pass:     { handover: 8, depot: 28 }
+    pickup: { offset: 19, duration: 39 },
+    handover: { duration: 13, depot: 22 },
+    pass: { handover: 8, depot: 28 }
   },
   'rtishchevo-saratov': {
     title: 'Ртищево – Саратов',
-    pickup:   { offset: 27, duration: 30 },   // приёмка Ртищево 27+30
-    handover: { duration: 21, depot: 5 },     // сдача Саратов 21+5
-    pass:     { handover: 8, depot: 28 }
+    pickup: { offset: 27, duration: 30 },
+    handover: { duration: 21, depot: 5 },
+    pass: { handover: 8, depot: 28 }
   }
 };
 
 const WEIGHT_TABLE = {
-  1:  [10,  195,  117,  124,  6,  16,  330],
-  2:  [14,  255,  153,  164,  10, 20,  390],
-  3:  [18,  315,  189,  204,  14, 24,  450],
-  4:  [22,  375,  225,  244,  18, 28,  510],
-  5:  [26,  435,  261,  284,  22, 32,  570],
-  6:  [30,  495,  297,  324,  26, 36,  630],
-  7:  [34,  555,  333,  364,  30, 40,  690],
-  8:  [38,  615,  396,  404,  34, 44,  750],
-  9:  [42,  675,  405,  444,  38, 48,  810],
-  10: [46,  735,  441,  484,  42, 52,  870],
-  11: [50,  795,  477,  524,  46, 56,  930],
-  12: [54,  855,  513,  564,  50, 60,  990],
-  13: [58,  915,  549,  604,  54, 64,  1050],
-  14: [62,  975,  585,  644,  58, 68,  1110],
-  15: [66,  1035, 621,  684,  62, 72,  1170],
-  16: [70,  1095, 657,  724,  66, 76,  1230],
-  17: [74,  1155, 693,  764,  70, 80,  1290],
-  18: [78,  1215, 729,  804,  74, 84,  1350],
-  19: [82,  1275, 765,  844,  78, 88,  1410],
-  20: [86,  1335, 801,  884,  82, 92,  1470],
-  21: [90,  1395, 837,  924,  86, 96,  1530],
-  22: [94,  1455, 873,  964,  90, 100, 1580]
+  1:  [10, 195, 117, 124, 6, 16, 330],
+  2:  [14, 255, 153, 164, 10, 20, 390],
+  3:  [18, 315, 189, 204, 14, 24, 450],
+  4:  [22, 375, 225, 244, 18, 28, 510],
+  5:  [26, 435, 261, 284, 22, 32, 570],
+  6:  [30, 495, 297, 324, 26, 36, 630],
+  7:  [34, 555, 333, 364, 30, 40, 690],
+  8:  [38, 615, 396, 404, 34, 44, 750],
+  9:  [42, 675, 405, 444, 38, 48, 810],
+  10: [46, 735, 441, 484, 42, 52, 870],
+  11: [50, 795, 477, 524, 46, 56, 930],
+  12: [54, 855, 513, 564, 50, 60, 990],
+  13: [58, 915, 549, 604, 54, 64, 1050],
+  14: [62, 975, 585, 644, 58, 68, 1110],
+  15: [66, 1035, 621, 684, 62, 72, 1170],
+  16: [70, 1095, 657, 724, 66, 76, 1230],
+  17: [74, 1155, 693, 764, 70, 80, 1290],
+  18: [78, 1215, 729, 804, 74, 84, 1350],
+  19: [82, 1275, 765, 844, 78, 88, 1410],
+  20: [86, 1335, 801, 884, 82, 92, 1470],
+  21: [90, 1395, 837, 924, 86, 96, 1530],
+  22: [94, 1455, 873, 964, 90, 100, 1580]
 };
 
 let mode = 'pickup';
@@ -315,15 +307,16 @@ let mode = 'pickup';
 function fillRouteSelect() {
   const sel = document.getElementById('route');
   sel.innerHTML = '';
-  Object.entries(ROUTES).forEach(([key, r]) => {
-    if (mode === 'pickup' && !r.pickup) return;
-    if (mode === 'handover' && !r.handover) return;
-    if (mode === 'pass' && !r.pass) return;
+  for (const key in ROUTES) {
+    const r = ROUTES[key];
+    if (mode === 'pickup' && !r.pickup) continue;
+    if (mode === 'handover' && !r.handover) continue;
+    if (mode === 'pass' && !r.pass) continue;
     const opt = document.createElement('option');
     opt.value = key;
     opt.textContent = r.title;
     sel.appendChild(opt);
-  });
+  }
 }
 
 function switchMode(newMode) {
@@ -334,14 +327,16 @@ function switchMode(newMode) {
 
   if (mode === 'pickup') {
     document.getElementById('mainLabel').textContent = 'Дата и время явки';
+    document.getElementById('statMode').textContent = 'Приёмка';
   } else if (mode === 'handover') {
     document.getElementById('mainLabel').textContent = 'Заход на КП (время приезда)';
+    document.getElementById('statMode').textContent = 'Сдача';
   } else {
     document.getElementById('mainLabel').textContent = 'Дата и время прихода бригады';
+    document.getElementById('statMode').textContent = 'На проход';
   }
 
   document.getElementById('pickupExtraWrap').classList.toggle('hidden', mode !== 'pickup');
-
   fillRouteSelect();
   calculate();
 }
@@ -367,168 +362,87 @@ function calculate() {
   const route = ROUTES[routeKey];
 
   routeTitleEl.textContent = route.title;
+  document.getElementById('statRoute').textContent = route.title;
   timelineEl.innerHTML = '';
 
   if (mode === 'pickup') {
-    const kpOutStr = document.getElementById('kpOutTime').value;
-    if (kpOutStr) {
-      const kpOut = new Date(kpOutStr);
-      const outItem = document.createElement('div');
-      outItem.className = 'timeline-item';
-      outItem.innerHTML = `
-        <div class="timeline-info">
-          <div class="timeline-name">Выход на КП</div>
-          <div class="timeline-formula">время выезда из депо</div>
-        </div>
-        <div class="timeline-times">
-          <div class="time-row">
-            <span class="time-tag">Выход</span>
-            <span class="time-val kp">${formatTime(kpOut)}</span>
-            <span class="time-date">${formatDate(kpOut)}</span>
-          </div>
-        </div>
-      `;
-      timelineEl.appendChild(outItem);
-    }
-
     const start = new Date(base.getTime() + route.pickup.offset * 60000);
     const end = new Date(start.getTime() + route.pickup.duration * 60000);
-    const kpAfterPickup = new Date(end.getTime() + 60000);
+    const kpAfter = new Date(end.getTime() + 60000);
 
-    const item = document.createElement('div');
-    item.className = 'timeline-item';
-    item.innerHTML = `
-      <div class="timeline-info">
-        <div class="timeline-name">Приёмка</div>
-        <div class="timeline-formula">явка + ${route.pickup.offset} мин → начало; длительность ${route.pickup.duration} мин</div>
+    timelineEl.innerHTML = `
+      <div class="timeline-item">
+        <div class="timeline-info">
+          <div class="timeline-name">Приёмка</div>
+          <div class="timeline-formula">явка + ${route.pickup.offset} мин → начало; длит. ${route.pickup.duration} мин</div>
+        </div>
+        <div class="timeline-times">
+          <div class="time-row"><span class="time-tag">Начало</span><span class="time-val start">${formatTime(start)}</span><span class="time-date">${formatDate(start)}</span></div>
+          <div class="time-row"><span class="time-tag">Конец</span><span class="time-val end">${formatTime(end)}</span><span class="time-date">${formatDate(end)}</span></div>
+        </div>
       </div>
-      <div class="timeline-times">
-        <div class="time-row">
-          <span class="time-tag">Начало</span>
-          <span class="time-val start">${formatTime(start)}</span>
-          <span class="time-date">${formatDate(start)}</span>
+      <div class="timeline-item">
+        <div class="timeline-info">
+          <div class="timeline-name">КП</div>
+          <div class="timeline-formula">окончание приёмки + 1 мин</div>
         </div>
-        <div class="time-row" style="margin-top:4px;">
-          <span class="time-tag">Конец</span>
-          <span class="time-val end">${formatTime(end)}</span>
-          <span class="time-date">${formatDate(end)}</span>
-        </div>
+        <div class="timeline-times"><div class="time-row"><span class="time-tag">КП</span><span class="time-val kp">${formatTime(kpAfter)}</span><span class="time-date">${formatDate(kpAfter)}</span></div></div>
       </div>
     `;
-    timelineEl.appendChild(item);
-
-    const kpItem = document.createElement('div');
-    kpItem.className = 'timeline-item';
-    kpItem.innerHTML = `
-      <div class="timeline-info">
-        <div class="timeline-name">КП</div>
-        <div class="timeline-formula">окончание приёмки + 1 мин</div>
-      </div>
-      <div class="timeline-times">
-        <div class="time-row">
-          <span class="time-tag">КП</span>
-          <span class="time-val kp">${formatTime(kpAfterPickup)}</span>
-          <span class="time-date">${formatDate(kpAfterPickup)}</span>
-        </div>
-      </div>
-    `;
-    timelineEl.appendChild(kpItem);
-
     const total = route.pickup.offset + route.pickup.duration;
-    deadlineEl.innerHTML = `
-      <span class="deadline-label">Нужно уложиться</span>
-      <span class="deadline-value">${route.pickup.offset} + ${route.pickup.duration} = ${total} мин</span>
-    `;
+    deadlineEl.innerHTML = `<span class="deadline-label">Нужно уложиться</span><span class="deadline-value">${route.pickup.offset} + ${route.pickup.duration} = ${total} мин</span>`;
+    document.getElementById('statDeadline').textContent = total + ' мин';
+    document.getElementById('statKp').textContent = formatTime(kpAfter);
   } else if (mode === 'handover') {
-    const kpIn = base;
-    const inItem = document.createElement('div');
-    inItem.className = 'timeline-item';
-    inItem.innerHTML = `
-      <div class="timeline-info">
-        <div class="timeline-name">Заход на КП</div>
-        <div class="timeline-formula">время приезда / прохождения КП</div>
-      </div>
-      <div class="timeline-times">
-        <div class="time-row">
-          <span class="time-tag">Заход</span>
-          <span class="time-val kp">${formatTime(kpIn)}</span>
-          <span class="time-date">${formatDate(kpIn)}</span>
-        </div>
-      </div>
-    `;
-    timelineEl.appendChild(inItem);
-
-    const handoverStart = new Date(kpIn.getTime() + 60000);
+    const handoverStart = new Date(base.getTime() + 60000);
     const handoverEnd = new Date(handoverStart.getTime() + route.handover.duration * 60000);
     const workEnd = new Date(handoverEnd.getTime() + route.handover.depot * 60000);
 
-    const item = document.createElement('div');
-    item.className = 'timeline-item';
-    item.innerHTML = `
-      <div class="timeline-info">
-        <div class="timeline-name">Сдача</div>
-        <div class="timeline-formula">заход на КП + 1 мин → начало; сдача ${route.handover.duration} мин; до депо ${route.handover.depot} мин</div>
+    timelineEl.innerHTML = `
+      <div class="timeline-item">
+        <div class="timeline-info">
+          <div class="timeline-name">Заход на КП</div>
+          <div class="timeline-formula">время приезда</div>
+        </div>
+        <div class="timeline-times"><div class="time-row"><span class="time-tag">Заход</span><span class="time-val kp">${formatTime(base)}</span><span class="time-date">${formatDate(base)}</span></div></div>
       </div>
-      <div class="timeline-times">
-        <div class="time-row">
-          <span class="time-tag">Начало</span>
-          <span class="time-val start">${formatTime(handoverStart)}</span>
-          <span class="time-date">${formatDate(handoverStart)}</span>
+      <div class="timeline-item">
+        <div class="timeline-info">
+          <div class="timeline-name">Сдача</div>
+          <div class="timeline-formula">сдача ${route.handover.duration} мин; до депо ${route.handover.depot} мин</div>
         </div>
-        <div class="time-row" style="margin-top:4px;">
-          <span class="time-tag">Конец</span>
-          <span class="time-val end">${formatTime(handoverEnd)}</span>
-          <span class="time-date">${formatDate(handoverEnd)}</span>
-        </div>
-        <div class="time-row" style="margin-top:4px;">
-          <span class="time-tag">Оконч.</span>
-          <span class="time-val finish">${formatTime(workEnd)}</span>
-          <span class="time-date">${formatDate(workEnd)}</span>
+        <div class="timeline-times">
+          <div class="time-row"><span class="time-tag">Начало</span><span class="time-val start">${formatTime(handoverStart)}</span><span class="time-date">${formatDate(handoverStart)}</span></div>
+          <div class="time-row"><span class="time-tag">Конец</span><span class="time-val end">${formatTime(handoverEnd)}</span><span class="time-date">${formatDate(handoverEnd)}</span></div>
+          <div class="time-row"><span class="time-tag">Оконч.</span><span class="time-val finish">${formatTime(workEnd)}</span><span class="time-date">${formatDate(workEnd)}</span></div>
         </div>
       </div>
     `;
-    timelineEl.appendChild(item);
-
-    deadlineEl.innerHTML = `
-      <span class="deadline-label">Нужно уложиться</span>
-      <span class="deadline-value">${route.handover.duration} + ${route.handover.depot} = ${route.handover.duration + route.handover.depot} мин</span>
-    `;
+    const total = route.handover.duration + route.handover.depot;
+    deadlineEl.innerHTML = `<span class="deadline-label">Нужно уложиться</span><span class="deadline-value">${route.handover.duration} + ${route.handover.depot} = ${total} мин</span>`;
+    document.getElementById('statDeadline').textContent = total + ' мин';
+    document.getElementById('statKp').textContent = formatTime(base);
   } else {
     const handoverEnd = new Date(base.getTime() + route.pass.handover * 60000);
     const workEnd = new Date(handoverEnd.getTime() + route.pass.depot * 60000);
 
-    const item = document.createElement('div');
-    item.className = 'timeline-item';
-    item.innerHTML = `
-      <div class="timeline-info">
-        <div class="timeline-name">Приход бригады / начало сдачи</div>
-        <div class="timeline-formula">приход бригады — начало сдачи; сдача ${route.pass.handover} мин; до депо ${route.pass.depot} мин</div>
-      </div>
-      <div class="timeline-times">
-        <div class="time-row">
-          <span class="time-tag">Начало</span>
-          <span class="time-val start">${formatTime(base)}</span>
-          <span class="time-date">${formatDate(base)}</span>
+    timelineEl.innerHTML = `
+      <div class="timeline-item">
+        <div class="timeline-info">
+          <div class="timeline-name">Приход бригады</div>
+          <div class="timeline-formula">сдача ${route.pass.handover} мин; до депо ${route.pass.depot} мин</div>
         </div>
-        <div class="time-row" style="margin-top:4px;">
-          <span class="time-tag">Конец</span>
-          <span class="time-val end">${formatTime(handoverEnd)}</span>
-          <span class="time-date">${formatDate(handoverEnd)}</span>
-        </div>
-        <div class="time-row" style="margin-top:4px;">
-          <span class="time-tag">Оконч.</span>
-          <span class="time-val finish">${formatTime(workEnd)}</span>
-          <span class="time-date">${formatDate(workEnd)}</span>
+        <div class="timeline-times">
+          <div class="time-row"><span class="time-tag">Начало</span><span class="time-val start">${formatTime(base)}</span><span class="time-date">${formatDate(base)}</span></div>
+          <div class="time-row"><span class="time-tag">Конец</span><span class="time-val end">${formatTime(handoverEnd)}</span><span class="time-date">${formatDate(handoverEnd)}</span></div>
+          <div class="time-row"><span class="time-tag">Оконч.</span><span class="time-val finish">${formatTime(workEnd)}</span><span class="time-date">${formatDate(workEnd)}</span></div>
         </div>
       </div>
     `;
-    timelineEl.appendChild(item);
-
     const total = route.pass.handover + route.pass.depot;
-    deadlineEl.innerHTML = `
-      <span class="deadline-label">Нужно уложиться</span>
-      <span class="deadline-value">${route.pass.handover} + ${route.pass.depot} = ${total} мин</span>
-    `;
+    deadlineEl.innerHTML = `<span class="deadline-label">Нужно уложиться</span><span class="deadline-value">${route.pass.handover} + ${route.pass.depot} = ${total} мин</span>`;
+    document.getElementById('statDeadline').textContent = total + ' мин';
+    document.getElementById('statKp').textContent = '—';
   }
 
   resultEl.classList.remove('hidden');
@@ -538,18 +452,15 @@ function calculateWeight() {
   const count = parseInt(document.getElementById('wagonCount').value, 10);
   const titleEl = document.getElementById('wagonTitle');
   const gridEl = document.getElementById('wagonGrid');
-
   if (isNaN(count) || count < 1 || count > 22) {
-    titleEl.textContent = 'Количество вагонов должно быть от 1 до 22';
+    titleEl.textContent = 'Количество вагонов от 1 до 22';
     gridEl.innerHTML = '';
     return;
   }
-
   const [axles1, weight1, tn, fn, rt, axles2, weight2] = WEIGHT_TABLE[count];
   const conditionalLength = (count * 1.8).toFixed(1);
   const meters = (count + 1) * 25;
-
-  titleEl.textContent = `${count} вагонов`;
+  titleEl.textContent = count + ' вагонов';
   gridEl.innerHTML = `
     <div class="wagon-cell"><div class="w-label">Вес поезда с 1 локомотивом</div><div class="w-val">${weight1}</div></div>
     <div class="wagon-cell"><div class="w-label">Ося с 1 локомотивом</div><div class="w-val">${axles1}</div></div>
@@ -561,22 +472,17 @@ function calculateWeight() {
 }
 
 function formatTime(d) {
-  const hh = String(d.getHours()).padStart(2, '0');
-  const mm = String(d.getMinutes()).padStart(2, '0');
-  return `${hh}:${mm}`;
+  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
 }
 function formatDate(d) {
-  const dd = String(d.getDate()).padStart(2, '0');
-  const mm = String(d.getMonth() + 1).padStart(2, '0');
-  return `${dd}.${mm}`;
+  return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0');
 }
 
-window.addEventListener('load', () => {
+window.addEventListener('load', function () {
   const now = new Date();
-  const localISO = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
-    .toISOString().slice(0, 16);
-  document.getElementById('mainTime').value = localISO;
-  document.getElementById('kpOutTime').value = localISO;
+  const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  document.getElementById('mainTime').value = local;
+  document.getElementById('kpOutTime').value = local;
 
   fillRouteSelect();
   calculate();
@@ -588,6 +494,5 @@ window.addEventListener('load', () => {
   document.getElementById('wagonCount').addEventListener('input', calculateWeight);
 });
 </script>
-
 </body>
 </html>
